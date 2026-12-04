@@ -23,7 +23,7 @@ A generic GitHub Actions job for an existing Oracle Cloud **Free Tier** account.
 }
 ```
 
-4. Run the workflow manually with **Read-only preflight** checked. It lists instances of the configured name and does not create anything.
+4. Run the workflow manually with **read_only** selected. Use **self_test** first to verify the job without accessing Oracle. It lists instances of the configured name and does not create anything.
 5. Verify notifications separately in the OCI Console. Stop the old scheduler, confirm that no other launch is in flight, and set the Actions repository variable `OCI_RETRY_ENABLED` to `true`.
 6. When the instance reaches RUNNING, the workflow requests the email notification and disables itself. If a launch response is ambiguous, it disables rather than switching shapes. Check Compute and current workflow logs before re-enabling anything. Keep the same attempt ID while resolving an uncertain launch. Provider and email delivery are not guaranteed.
 
