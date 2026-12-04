@@ -1,0 +1,6 @@
+__pycache__/
+.env
+*.pem
+*.key
+*.pub
+oci-settings*.json
