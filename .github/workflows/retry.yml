@@ -1,54 +1,13 @@
-name: Oracle Always Free
+# Provisioning suspended: the instance was created independently.
+# No schedules, credentials, notifications, or Oracle API calls.
+name: Oracle provisioning suspended
 on:
   workflow_dispatch:
-    inputs:
-      mode:
-        description: Execution mode
-        type: choice
-        options: [self_test, read_only, attempt]
-        default: self_test
-  schedule:
-    - cron: '3,13,23,33,43,53 * * * *'
-concurrency:
-  group: oracle-always-free-one-at-a-time
-  cancel-in-progress: false
 permissions:
   contents: read
-  actions: write
 jobs:
-  retry:
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.OCI_RETRY_ENABLED == 'true' }}
+  suspended:
+    if: ${{ false }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - name: Run tests without contacting Oracle
-        run: python -m unittest -v
-      - name: Install OCI SDK
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode != 'self_test' }}
-        run: python -m pip install --disable-pip-version-check -r requirements.txt
-      - id: retry
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode != 'self_test' }}
-        env:
-          OCI_SETTINGS: ${{ secrets.OCI_SETTINGS }}
-          OCI_KEY_PEM: ${{ secrets.OCI_KEY_PEM }}
-          DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode != 'attempt') || vars.OCI_RETRY_ENABLED != 'true' }}
-        run: python retry.py
-      - name: Disable workflow after Oracle accepts the notification
-        if: ${{ steps.retry.outputs.result == 'ready' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow disable retry.yml --repo "$GITHUB_REPOSITORY"
-      - name: Pause on an unconfirmed launch to avoid duplicates
-        if: ${{ steps.retry.outputs.result == 'ambiguous_launch' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh workflow disable retry.yml --repo "$GITHUB_REPOSITORY"
-          echo '::error::Oracle did not confirm the launch. Check Compute before restarting.'
-          exit 1
+      - run: echo "Provisioning suspended"
